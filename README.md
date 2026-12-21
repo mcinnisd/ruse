@@ -89,6 +89,7 @@ These principles should constrain product and architecture decisions.
 | **Secrecy by phase** | What a person is allowed to know changes over time. Early phases build hype without spoiling the game. The secret deal happens at party start. |
 | **Private by default** | Alignment, personal clues, and missions are visible only to the player who owns them. Clues are shared conversationally, not by showing screens. |
 | **Solvable under attrition** | Losing a guest, a no-show, or a quiet player must not make the mystery unsolvable. Critical facts need redundant routes. |
+| **Anti-speedrun pacing is a research focus** | Small groups or open sharers should not be able to solve the mystery immediately. The exact mix of staged clue unlocks and controlled clue noise is an open game-design / playtesting question, not a locked rule. Whatever mix is chosen, the mystery must remain solvable, with redundant routes, once the intended evidence is in play. |
 | **Structured, not brittle; guided, not freeform** | Themes are authored templates with adaptable roles and a parameterized clue graph. Not a single hardcoded script, and not unconstrained LLM improvisation. |
 | **Default path is simple** | Sign up → pick theme → share link. RSVP deadline, round count, and future physical-prop mode are optional advanced settings. |
 | **Pacing that cannot stall** | The host advances rounds when the room is ready. A fallback timer advances the game if people lose track of time. |
@@ -150,8 +151,8 @@ Host setup → Invite & RSVP → RSVP deadline: role brief reveal
 
 1. Host creates an account.
 2. Host picks a mystery theme.
-   - v1 starts with **1 polished theme**.
-   - The content plan expands to **3 refined, playtested themes**.
+   - v1 starts with **1 polished theme**. Theme #1 is leaning toward an **Après-Ski Chalet ("Snowed In")** setting.
+   - The content plan expands to **3 refined, playtested themes**. A **1920s Speakeasy** is the likely Theme #2.
 3. Host may optionally open advanced settings:
    - RSVP deadline (default: **2 days before the party**; host-customizable)
    - Round count (**2–3**; default **2**)
@@ -256,6 +257,7 @@ During each round, players:
 - A group clue is a reframed or complementary piece of evidence that pairs with individual half-fact clues.
 - The drop nudges the room closer to the truth.
 - Players still decide whether and when to reveal what they know.
+- **Pacing research:** round and group drops are one place to test anti-speedrun pacing. See [Anti-speedrun pacing](#anti-speedrun-pacing-open-game-design-and-playtesting-focus).
 
 Round loop:
 
@@ -332,7 +334,7 @@ Authoring and runtime generation both follow the same order:
    - later individual or group evidence as the theme requires
    - group clue drops
 
-The room should be able to reconstruct the solution from conversation. The app is not a quiz with a hidden answer key that no combination of clues can reach.
+The room should be able to reconstruct the solution from conversation by the end of the night. The app is not a quiz with a hidden answer key that no combination of clues can reach. How much of that graph is available at Round 1 start, and how much noise sits in the graph, is an open pacing question. See [Anti-speedrun pacing](#anti-speedrun-pacing-open-game-design-and-playtesting-focus).
 
 ### Multi-route clue graph and solvability
 
@@ -345,7 +347,31 @@ Requirements:
 - The graph is **parameterized** by the checked-in roster: which roles are in play, which clues were dealt, and which group drops will fire.
 - After adapting to no-shows or a smaller/larger checked-in set, the remaining dealt clues plus scheduled group drops must still leave at least one complete route to the solution, and preferably multiple routes.
 
-A useful design test: if one player never speaks, or one RSVP'd guest never arrives, can the remaining players still solve it by combining what they have? If the answer is no, the graph is too brittle.
+A useful design test: if one player never speaks, or one RSVP'd guest never arrives, can the remaining players still solve it by combining what they have once the intended evidence is in play? If the answer is no, the graph is too brittle.
+
+Anti-speedrun pacing must not weaken this guarantee. Withholding clues or adding noise is only useful if the mystery is still solvable, through multiple routes, after the room has the evidence it is supposed to have.
+
+### Anti-speedrun pacing (open game-design and playtesting focus)
+
+This is an **open game-design and playtesting research focus**, not a locked solution.
+
+Players are meant to be somewhat guarded with their clues. That social friction may not be enough on its own. In **smaller groups**, or in any room with near-perfect information sharing, players could solve the mystery almost immediately and end the party early.
+
+The product goal is to keep the night going long enough for interrogation, missions, and accusation. The exact mechanism is still to be tested. Two main levers to playtest:
+
+1. **Staged clue-graph completeness across rounds.** Withhold decisive linking clues until Round 1 or Round 2 drops, especially for smaller groups. Round 1 starting clues would then be for narrowing suspects, testing alibis, and uncovering contradictions, while the linking evidence arrives later.
+2. **Controlled clue noise / red herrings.** Mix ambiguous or non-decisive clues into the graph so even full sharing requires deduction rather than instant elimination.
+
+These levers can be tested separately or together. Party size is a likely tuning input: smaller groups may need stricter staging, more noise, or both. Playtests should decide the mix.
+
+Whatever mix wins:
+
+- The mystery must remain **logically solvable**.
+- **Multi-route solvability and redundancy** still apply once the intended evidence is in play, so a no-show or quiet player cannot break the night.
+- Noise must create deduction work. It must not make the true route unreachable or unfairly punish careful players.
+- Architecture should be able to represent both levers: clue unlock timing by round and party size, and clues that are ambiguous or non-decisive without being required for the solution.
+
+A useful playtest probe: if every player immediately pooled every clue currently in hand, could the room prove the murderer with little deduction? If yes, try more staging, more controlled noise, or both, then retest.
 
 ### Core roles vs. flex roles
 
@@ -388,6 +414,8 @@ For smaller groups, assignment is optional or adapted (for example, one group, o
 
 Each round, each group receives a shared clue that reframes or complements individual half-facts. Group clues are shared with that group; they are not automatically public to the whole room. Whether and when a group tells the rest of the party is a player decision.
 
+Group drops are also a candidate vehicle for anti-speedrun pacing: later linking evidence, controlled noise, or both. Which mix to use is a playtesting question.
+
 ### Mischievous side-quest missions
 
 Missions keep the room socially even:
@@ -426,6 +454,7 @@ The host is the room's timekeeper, not the game master of the mystery.
 - Do not pass the phone around as the way to "show evidence."
 - You may withhold or spin what you know.
 - The goal of talk is to assemble half-facts into a case before the final vote.
+- Talk should require deduction. Instant elimination from a full dump of starting clues is a pacing failure to test against, not the intended night.
 
 ---
 
@@ -448,10 +477,11 @@ In scope for v1:
 | Secret deal | Alignment, starting half-fact clue, personal mission, group assignment when applicable. |
 | Rounds | Default 2 host-triggered rounds, customizable to 3, with backup timer. |
 | Group clue drops | Shared group clue each round. |
+| Anti-speedrun pacing | Open playtesting focus: staged clue-graph completeness, controlled clue noise / red herrings, or both. v1 should be able to try these levers; it should not freeze one rigid recipe before playtests. |
 | Play constraint | In-person, conversational clue sharing; no screen-sharing as the intended mechanic. |
 | Host secrecy | Host can play; host never sees spoilers. |
 | Finale | Fluid final accusation and vote; majority-vote win conditions; reveal. |
-| Content | 1 polished, scalable, adaptable theme. |
+| Content | 1 polished, scalable, adaptable theme. Theme #1 is leaning toward an Après-Ski Chalet ("Snowed In") setting. |
 
 v1 success means a host can throw a real party and a room can play the mystery from invite through reveal without the host seeing spoilers and without the night collapsing when someone no-shows or arrives late.
 
@@ -490,6 +520,11 @@ Pay-per-party packs vs. host subscription.
 
 After the flagship theme is playtested, create 1–2 more flexible theme plans and compare how slight rule variations perform with real playtesters. Target: **3 refined, playtested themes**.
 
+Theme direction, not locked:
+
+- **Theme #1:** leaning toward an **Après-Ski Chalet ("Snowed In")** setting. Strong seasonal hook and an effortless dress code.
+- **Theme #2:** likely a **1920s Speakeasy**.
+
 ### Explicitly out of scope for v1
 
 - Fully generative mysteries with no authored clue graph
@@ -515,10 +550,11 @@ This section is for the first-round technical design. It states what the system 
 4. **Host is a player.** Authorization and UI must support a host who also holds a secret role.
 5. **No fixed guest count at setup.** Player count is discovered through RSVP and finalized at check-in, within a theme's supported range.
 6. **Phase-gated secrets.** Role briefs, secret deals, round drops, and the solution unlock at different times. Leaking across phases is a product bug.
-7. **House-party networks are unreliable.** Spotty Wi-Fi and distracted guests are normal. The night cannot depend on perfect connectivity at the exact second of a clue drop, but the design still needs a credible delivery path.
-8. **One flagship theme in v1, catalog later.** Content structure must support additional themes without rewriting the party lifecycle.
-9. **Future print mode.** Content should be representable as discrete briefs, clues, missions, and round packets.
-10. **Future monetization.** Host account and party objects should be able to gain entitlement later.
+7. **Anti-speedrun pacing is researchable.** The engine and content model must be able to test staged clue unlocks and controlled clue noise. Neither lever is locked as the v1 recipe. Solvability and redundancy still apply once the intended evidence is in play.
+8. **House-party networks are unreliable.** Spotty Wi-Fi and distracted guests are normal. The night cannot depend on perfect connectivity at the exact second of a clue drop, but the design still needs a credible delivery path.
+9. **One flagship theme in v1, catalog later.** Content structure must support additional themes without rewriting the party lifecycle.
+10. **Future print mode.** Content should be representable as discrete briefs, clues, missions, and round packets.
+11. **Future monetization.** Host account and party objects should be able to gain entitlement later.
 
 ### Functional capabilities the system must support
 
@@ -541,7 +577,9 @@ This section is for the first-round technical design. It states what the system 
 - After check-in, adapt the live cast to checked-in players
 - Assign exactly one murderer
 - Deal half-fact clues, missions, and groups
-- Guarantee multi-route solvability for the dealt graph
+- Support playtesting of staged clue unlocks by round and party size
+- Support playtesting of controlled clue noise / red herrings
+- Guarantee multi-route solvability for the dealt graph once the intended evidence is in play
 - Schedule group drops that complement dealt half-facts
 
 **Privacy and access**
@@ -595,7 +633,9 @@ The first-round design should propose a real schema. The product needs at least 
 - **Role:** core vs. flex, name, bio, acting cues, costume guidance, mission templates for innocent vs. murderer
 - **Fact:** a unit of truth in the solution graph
 - **Clue:** a half-fact or group drop that expresses one or more facts, with audience (player, role, or group) and unlock phase/round
-- **Clue graph:** routes from dealt clues + group drops to the solution; redundancy metadata for critical facts
+- **Clue graph:** routes from dealt clues + group drops to the solution; redundancy metadata for critical facts; optional staging metadata for later unlocks and party-size gating
+- **Decisive linking clue:** a clue that completes one or more solution routes; a candidate to withhold until a later round drop
+- **Noise / red-herring clue:** an ambiguous or non-decisive clue that adds deduction work without being required for the true solution
 - **Party:** host, theme, schedule, deadline, round count, invite link, state
 - **Guest / player:** RSVP status, check-in status, assigned role, private deal
 - **Round:** index, timer, host-advance, group drops issued
@@ -683,6 +723,7 @@ Propose a schema and runtime approach for:
 - Core vs. flex roles
 - Facts, half-fact clues, and group clue drops
 - Clue graphs and **multi-route solvability checks**
+- **Anti-speedrun pacing levers:** staged clue unlocks by round and party size; controlled clue noise / red herrings
 - Parameterization by checked-in roster
 - Late-add flex slots that do not rewrite the core mystery
 - Mission templates for innocents vs. the murderer
@@ -691,7 +732,8 @@ Propose a schema and runtime approach for:
 The design should answer:
 
 - How a theme author encodes redundancy
-- How the engine proves, or at least checks, that a dealt game is solvable
+- How the engine proves, or at least checks, that a dealt game is solvable once the intended evidence is in play
+- How content authors can toggle staged unlocks, party-size gating, and noise clues for playtests without rewriting the theme
 - How group count and group membership are chosen from player count
 - How the flagship theme's min/max player counts are represented
 - How content can later be exported to print packets without a second authoring system
@@ -710,16 +752,35 @@ These are undecided. Call them out; do not bury a choice.
 | How is the final vote collected? | App ballot vs. host confirmation of a room vote; ties; abstentions |
 | What happens on a tie? | v1 win conditions say majority; ties need a rule |
 | Are group assignments shown as named teams, and can players see who is in other groups? | Alliances vs. secrecy |
-| When in the round does the group clue drop fire? | Immediately at round start vs. mid-round |
+| When in the round does the group clue drop fire? | Immediately at round start vs. mid-round vs. end of round |
+| How should anti-speedrun pacing work? | Open playtesting focus. Test staged clue-graph completeness across rounds, controlled clue noise / red herrings, or both. Smaller groups and open-sharing rooms are the stress cases. |
+| If staging is used, when do decisive linking clues unlock, and how strict is gating for smaller groups? | Candidate lever: withhold linking clues until Round 1 or Round 2 drops |
+| If noise is used, how much ambiguity is fun deduction vs. unfair confusion? | Noise should force deduction even under full sharing, without making the true route unreachable |
 | What identity does a guest use (phone, email, display name)? | Invites, check-in, notifications |
 | Is location-based check-in in v1 or only tap-to-check-in plus manual check-in? | Permissions, privacy, false check-ins |
 | How are costume / brief updates handled if a late add changes nothing vs. if a no-show would have been a core role? | Briefs go out before the live deal; briefs must remain valid after adaptation |
+
+### 8.6 Anti-speedrun pacing
+
+This is an open game-design and playtesting question, not a locked mechanic. See [Anti-speedrun pacing](#anti-speedrun-pacing-open-game-design-and-playtesting-focus).
+
+Evaluate and playtest:
+
+1. **Staged clue-graph completeness across rounds:** withhold decisive linking clues until Round 1 or Round 2 drops, especially for smaller groups.
+2. **Controlled clue noise / red herrings:** mix ambiguous or non-decisive clues into the graph so even full sharing requires deduction rather than instant elimination.
+
+The architecture should be able to try either lever, or both, without rewriting the party lifecycle. Solvability and redundancy remain required once the intended evidence is in play.
 
 ---
 
 ## 9. Content and playtest plan
 
 Build and playtest **1 mystery theme** first, with scalable adaptable roles.
+
+Initial theme direction:
+
+- **Theme #1** is leaning toward an **Après-Ski Chalet ("Snowed In")** setting. It is a strong seasonal hook, and the dress code is effortless.
+- **Theme #2** is likely a **1920s Speakeasy**.
 
 Then:
 
@@ -734,10 +795,14 @@ Playtests should specifically stress the product claims:
 - Role briefs at the RSVP deadline create hype without leaking the murderer
 - No-shows and late manual check-in still produce a solvable night
 - Half-fact clues cause conversation rather than screen-sharing
+- Anti-speedrun pacing: small groups or open sharers should not solve the mystery immediately. Compare staged clue-graph completeness, controlled clue noise / red herrings, and combinations of the two
+- Whatever pacing mix is used, the mystery remains solvable, with redundant routes, once the intended evidence is in play
 - Innocent missions create cover without making the mystery unfair
 - Two rounds are enough; three rounds are optional
 - Majority vote and reveal feel clear
 - The room can finish the game even if someone is quiet
+
+Anti-speedrun pacing is part of flagship-theme playtesting, not a v2-only idea. Capture which lever, or which mix, kept the night going without making the mystery unsolvable.
 
 Rule variations to compare later (v2 / playtest track, not v1 blockers):
 
@@ -765,7 +830,11 @@ Rule variations to compare later (v2 / playtest track, not v1 blockers):
 | **Group clue drop** | Shared evidence issued to a group during a round. |
 | **Mission** | Private side quest. Innocents get mischievous character objectives; the murderer gets diversion / lie objectives. |
 | **Clue graph** | The structured map of facts, clues, and routes that make the mystery solvable. |
-| **Multi-route solvability** | The requirement that more than one combination path can reach the murderer, with redundancy on critical facts. |
+| **Anti-speedrun pacing** | Open playtesting focus: keep small groups or open sharers from solving the mystery immediately. Candidate levers are staged clue-graph completeness and controlled clue noise. |
+| **Staged clue-graph completeness** | Candidate pacing lever: withhold decisive linking clues until later round/group drops, especially for smaller groups. |
+| **Decisive linking clue** | A clue that completes a solution route. A candidate to withhold until a later round drop. |
+| **Clue noise / red herring** | An ambiguous or non-decisive clue mixed into the graph so full sharing still requires deduction rather than instant elimination. |
+| **Multi-route solvability** | The requirement that more than one combination path can reach the murderer, with redundancy on critical facts, once the intended evidence is in play. |
 | **Backup timer** | Fallback round clock that advances the game if the host does not. |
 | **Majority vote** | v1 public win condition: innocents win if they correctly vote out the murderer; the murderer wins by avoiding that majority. |
 | **Print / no-phone fallback** | Future mode using printable role sheets and sealed round envelopes. |
@@ -774,4 +843,4 @@ Rule variations to compare later (v2 / playtest track, not v1 blockers):
 
 ## Document status
 
-This README is the product source of truth for Ruse at the start of technical design. Implementation, stack selection, and vendor choices come after the open questions in [§8](#8-open-technical-and-product-design-questions) have been evaluated. If a later design decision conflicts with the secrecy split, in-person play, host-as-player rule, or v1 core loop, the conflict should be treated as a product change, not an implementation detail.
+This README is the product source of truth for Ruse at the start of technical design. Implementation, stack selection, and vendor choices come after the open questions in [§8](#8-open-technical-and-product-design-questions) have been evaluated. If a later design decision conflicts with the secrecy split, in-person play, host-as-player rule, multi-route solvability, or v1 core loop, the conflict should be treated as a product change, not an implementation detail. Anti-speedrun pacing remains an open playtesting focus: staged clue unlocks, controlled clue noise, or both.
