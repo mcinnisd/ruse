@@ -94,7 +94,7 @@ v1 stays free for friends and playtests with zero billing wall. Clean architectu
 | **Murderer (`culpritId`)** | 1 checked-in player inside a killer-capable Seat | Learns they are the murderer at party start. Receives a `BLUFF_ASSET` cover card shaped exactly like an innocent's clue and diversion mission. Wins if the room fails to convict them. |
 | **Accomplice (`accompliceIds[]`)** | **Off at launch at every size.** Later: 1 at `14p+` (whether `21–24p` gets a second is open) | **Day-1 engine/solver parameter (`b = 1 + |accompliceIds|`)**, in the data model from the start, but switched on **only after a one-killer party of 14 or more has worked**. Mafia-style co-conspirator: knows who the Murderer is and shares the guilty side's plot to deflect heat (exact win interaction if voted out instead of the Murderer is finalized in playtest). |
 | **Innocent** | Every other dealt player | Does not know the killer. Gets a mischievous, character-motivated side quest and honest half-fact clue(s). Wins by convicting the Murderer. |
-| **Gossip / Tabloid Stringer (`GOSSIP`)** | Surprise `+1`s & post-start latecomers | Never modifies the active clue graph, never killer-eligible, **receives zero ground mystery atoms**. Gets fun, zero-leak social prompts/rumor lines and a cameo moment (e.g., calling out 1 suspect for a brief defense before voting). Excluded from the official ballot denominator. |
+| **Gossip / Tabloid Stringer (`GOSSIP`)** | Anyone who arrives after the deal, or before it when no role is free | Never modifies the active clue graph, never killer-eligible, **receives zero ground mystery atoms**. Gets fun, zero-leak social prompts/rumor lines and a cameo moment (e.g., calling out 1 suspect for a brief defense before voting). Excluded from the official ballot denominator. |
 
 ### Secrecy matrix (enforced in data access & notifications, not just copy)
 
@@ -110,7 +110,8 @@ v1 stays free for friends and playtests with zero billing wall. Clean architectu
 
 **Cancellation & late-add rules:**
 - **Guest `Drop Out` / Host `Mark Out`:** Instant status flip on the website so headcount stays accurate even if a guest canceled in Partiful or by text (Partiful provides no automatic sync API for private events).
-- **Post-deadline / door-step `+1`:** Enters immediately as a playable `GOSSIP` role—zero graph rewrite, zero awkward "you can't play."
+- **`+1` before the start:** Gets a full role if one is free, since nothing has been dealt yet; otherwise joins as `GOSSIP`.
+- **`+1` or latecomer after the start:** Enters immediately as a playable `GOSSIP` role—zero graph rewrite, zero awkward "you can't play."
 
 ---
 
@@ -122,7 +123,7 @@ Host setup (Standalone /i/<slug> OR Sidecar /s/<slug>)
   → Arrival check-in + host headcount (no GPS)
   → Party start: check-in closes → secret deal (host reads the opening aloud)
   → Loose Round 1 → Loose Round 2 [→ optional Round 3]
-  → Open debate → Secret phone vote [→ if no clear winner: top-2 defense + revote]
+  → Open debate → Secret phone vote [→ if tied: defense + revote]
   → Reveal (+ optional post-game debrief / next-party share)
 ```
 
@@ -142,7 +143,7 @@ Host setup (Standalone /i/<slug> OR Sidecar /s/<slug>)
 
 ### Step 3 — Arrival check-in & host headcount start
 - **No GPS / location-based check-in** (fails indoors, scary permission prompts). Guests tap **`I'm Here`** on arrival; Host Lobby groups everyone cleanly into `In Room` / `On the Way` / `Marked Out`.
-- **Host headcount:** Guests do not tap Ready. When the room is gathered, the host sees "14 here, 2 missing", confirms or fixes the list, and taps **Start**. A 10-second countdown allows an undo.
+- **Host headcount:** Guests do not tap Ready. When the room is gathered, the host sees "14 here, 2 missing", confirms or fixes the list, and taps **Start**. The game needs at least 8 players. A 10-second countdown allows an undo.
   - There is no auto-start; it would fire while the host is still cooking.
   - The host can mark someone here if their phone is dead. Anyone not dealt in who turns up later joins as `GOSSIP`.
 
@@ -158,12 +159,12 @@ Host setup (Standalone /i/<slug> OR Sidecar /s/<slug>)
   - **Every size (`8–24p`):** exactly **three `PUBLIC_NEWSFLASH` clues** for the whole night, on top of one private clue per player in each of the first two rounds. Announcements are read aloud by the host and shown on every phone. By default one lands in Round 1 and two in Round 2. There are no extra hints: the rest has to come from talking to each other, which gives the murderer a real chance.
   - **`N ≥ 12`:** `3–4p` **Rotating Rumor Booths** add smaller conspiratorial circles. They are for conversation only; the logic never relies on a booth.
 
-### Step 6 — Debate, hybrid vote, top-2 runoff & reveal
+### Step 6 — Debate, hybrid vote, tie-break revote & reveal
 1. **Open room debate (3–5 min):** Freeform accusations and alibis (`GOSSIP` may get 1 brief spotlight prompt to force a live alibi plea).
 2. **Quick secret phone ballot:** Avoids drunk bandwagon collapse and handles large rooms cleanly. *(Candidate to test: shortlist of suspects with ≥2 oral/tap seconds vs. open ballot.)*
-3. **Clear winner vs. Top-2 Runoff:**
+3. **Clear winner vs. tie-break revote:**
    - **Clear single leader wins** (replaces strict `>50%` majority, which breaks easily in 16–24p split votes where the killer walks by default).
-   - If there is **no clear winner** (tie or tight split—exact threshold tunable, e.g., top leader `<35%` on a 3+ way ballot), the **top 2 candidates give a brief live defense**, followed immediately by a **head-to-head revote**.
+   - **Only a tie for first triggers a second vote.** The tied suspects each give a brief live defense, followed immediately by a **revote between them**. (Revisit the trigger when accomplices are added.)
    - Second tie → **guilty side escapes**.
 4. **Synced Reveal:** Host-read reveal, shown on every phone at the same time, naming the culprit, motive, means, opportunity, and the key turning-point clue (plus any side-scandals exposed for laughs!).
 
@@ -187,7 +188,8 @@ Instead of writing 24 isolated characters (276 pairwise relationships to audit),
 
 ### Shared Seat Conspiracy (Multi-Killer Without Mad-Libs)
 - **Phase-0 Independence invariant:** Public casting briefs are 100% identical regardless of which killer is selected (`∀k₁,k₂ ∈ K: Brief(k₁) ≡ Brief(k₂)`).
-- **Any Lens (`0/1/2`) inside a killer-capable Seat can be the culprit**, sampled uniformly over eligible checked-in players (`1/|U_elig|`) so guests can't meta-game *"only Principals kill."*
+- **Any Lens (`0/1/2`) inside a killer-capable Seat can be the culprit**, sampled uniformly over eligible checked-in players who have not opted out (`1/|U_elig|`) so guests can't meta-game *"only Principals kill."*
+- **Private villain opt-out:** After roles are cast, everyone is asked the same question: *"Someone here will secretly be the villain. I'd rather not be."* The answer can change until the deal, and nobody else sees it, including the host.
 - To avoid flat Mad-Libs prose when a Confidant or Shadow kills, each killer-capable Seat shares **1 physical access object + 1 collective Seat crisis**, paired with **3 crisp 2-sentence per-Lens twist endings** (`4 × 3 = 12` bespoke endings).
 
 ### Knowledge Graph (`CEKG-IR`) & `<1 ms` Verifier
@@ -230,7 +232,7 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 
 | Slot | Working Direction | Status & Rationale |
 | --- | --- | --- |
-| **Theme #1 (Flagship)** | **Knives Out–inspired Collector's Estate Gathering** *(working title: `LOT 13` / `THE READING`)* | **Locked direction (title & story open).** An eccentric collector summons an eclectic mix of guests to an upscale estate evening. Asking everyone to dress a notch fancier gives the room cinematic weight—while leaving room for fun contrasting wild-card characters (e.g., skeptical PI, exhausted private chef, shady appraiser, loyal-but-bitter caretaker/nurse, uninvited ex, obsessive archivist, cold-blooded attorney, underground forger). Bridges naturally to future Heist packs. |
+| **Theme #1 (Flagship)** | **Knives Out–inspired Collector's Estate Gathering** | **Locked direction (story open).** The game is simply called **Ruse**; this mystery has no separate title. An eccentric collector summons an eclectic mix of guests to an upscale estate evening. Asking everyone to dress a notch fancier gives the room cinematic weight—while leaving room for fun contrasting wild-card characters (e.g., skeptical PI, exhausted private chef, shady appraiser, loyal-but-bitter caretaker/nurse, uninvited ex, obsessive archivist, cold-blooded attorney, underground forger). Bridges naturally to future Heist packs. |
 | **Theme #2 (Next)** | **Michelin Kitchen / Last Service** *(working title: `LAST SEATING`)* | **Top #2 candidate.** High-tension culinary world (*The Bear × The Menu*)—estate chef can even serve as a subtle universe cameo. |
 | **Seasonal Drop** | **Après-Ski Chalet ("Snowed In")** | **Held for winter seasonal pack (Nov–Feb).** Too seasonal/visually muted to be the flagship evergreen theme. |
 | **Catalog #4+** | **1920s Speakeasy** | Demoted (heavy boxed-game cliché & costume-prop friction). |
@@ -243,7 +245,7 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 | **Check-in & Start** | Tap check-in, host headcount and Start, **deals only after check-in closes** | GPS/location check-in |
 | **Engine** | `CEKG-IR` schema, `Seat × Lens` (`8–24p`), `accompliceIds[]` + `b` parameter in model/solver, `4×3` Shared Seat Conspiracy, offline tier templates + `<1 ms` live check, zero-atom `GOSSIP` | Runtime Heist/Traitor/Scandal modes, live unreviewed AI mystery generation |
 | **Guilty Scaling** | Engine supports `b=1..3`; **one killer (`b=1`) first at `8–13p`, then at `14p+`**; accomplices switch on later | Accomplices before a one-killer `14p+` party has worked |
-| **Pacing & Phone Balance** | Short speakable cards, tap-to-show cards, no two clues alike, three announced clues, `BLUFF_ASSET` parity, loose 2–3 rounds, **host reads aloud**, quick secret ballot + **top-2 defense & revote** | Speaker audio (added later if parties miss it), extra hints, in-game photo-scavenger/camera missions, live Fit-Check feeds during play, complex mid-game rumor markets/currencies, per-round live scoreboards |
+| **Pacing & Phone Balance** | Short speakable cards, tap-to-show cards, no two clues alike, three announced clues, `BLUFF_ASSET` parity, loose 2–3 rounds, **host reads aloud**, quick secret ballot + **tie-break defense & revote** | Speaker audio (added later if parties miss it), extra hints, in-game photo-scavenger/camera missions, live Fit-Check feeds during play, complex mid-game rumor markets/currencies, per-round live scoreboards |
 | **Host Role** | Spoiler-free playing host by default | Optional Host-as-GM / narrator mode (kept in mind for later stories) |
 | **Ops & Extras** | Lean solo-dev web deployment, zero-spoiler security, print-ready IR seam, entitlement seam | Printable PDF renderer, physical props mode, billing/payments, Air-Gapped QR AES reveal (`v1.1`), creator marketplace (`v2/v3`) |
 
@@ -299,22 +301,22 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 
 These remain intentionally open for the next deep multi-angle review swarm and playtests:
 
-1. **Theme #1 specifics:** Final title, collector victim premise, setting, 8 Core Seats, eclectic wild-card lineup, 4 killer-capable conspiracies, and tone calibration (stylish dark comedy vs. sharper noir thriller vs. campy fun).
+1. **Theme #1 specifics:** Collector victim premise, setting, 8 Core Seats, eclectic wild-card lineup, 4 killer-capable conspiracies, and tone calibration (stylish dark comedy vs. sharper noir thriller vs. campy fun).
 2. **Exact phone-balance boundary:** Which mechanics earn phone time (Cold-Read Lock-In? Shortlist tapping? Written mission reminder?) vs. stay 100% verbal/room-based?
 3. **Accomplice gameplay rules (`14–24p`):** When the room votes out an Accomplice instead of the Murderer, is it *"Wrong Trigger — Guilty side wins"*, or does it reveal the Accomplice and trigger one final vote? Does the Murderer know the Accomplice at start too, or one-way?
-4. **Ballot & runoff tuning:** Open shortlist vs. `≥2`-seconds gate; exact "no clear winner" trigger (`tie only` vs. `top leader <35%` on 3+ way); abstentions & dead-battery voters.
+4. **Ballot & runoff tuning:** Open shortlist vs. `≥2`-seconds gate; abstentions & dead-battery voters.
 5. **Pacing mechanics & anti-speedrun:** Cold-Read Lock-In in v1 vs. v2; loose round lengths & reminder timing; whether three announced clues are right at every size; how far incidental details can vary before guests feel cheated; whether `3–4p` booths at `N ≥ 12` add energy or split the room awkwardly.
 6. **Gossip / `GOSSIP` role boundaries:** Exact fun-to-noise balance for late `+1`s so they feel included without distracting from the mystery or cluttering the host.
 7. **Post-reveal & growth loop:** What keeps post-reveal fun and shareable *without* turning the party into a phone app? (e.g., minimal post-game summary card, optional crew/next-host handoff).
 8. **Reviewed on paper, not yet tested with people:** Accessibility & neurodivergence / loud-room readability, stranger/workplace psychological safety (alcohol/harassment/shame-gated clue boundaries), minors/family/legal/privacy/photo consent, i18n/non-US guests, abuse/trolling on Sidecar name entry, and creator/content authoring ergonomics & burn-out.
-9. **Still awaiting a founder decision:** a floor of 7 or 8 players, full roles for door `+1`s before the deal, private villain opt-out, booths from 8 players, the runoff trigger, the accomplice endgame, a cap of one or two accomplices, and the final title.
+9. **Still awaiting a founder decision:** booths from 8 players, the accomplice endgame, and a cap of one or two accomplices.
 
 ---
 
 ## 9. Content and staged playtest plan
 
 1. **Stage 0 — In-app trial (about 8 friends, `b=1`):** Test the app and the Theme #1 story together, because ease of use is part of the product. Guests join by link, check in, get cards on their own phones and play both rounds; the vote can be a show of hands. A one-page printed sheet exists only as an outage backup.
-2. **Stage 1 — Party #1, single-killer live MVP (`8–13p`, `b=1`):** `CEKG-IR`, person-level verifier (with `b` parameterized from Day 1), one complete crime, and minimal web party loop (`Standalone` + `Sidecar`, `Drop Out` / `Mark Out`, tap-to-show cards, flexible rounds, host-read beats, plurality + top-2 runoff).
+2. **Stage 1 — Party #1, single-killer live MVP (`8–13p`, `b=1`):** `CEKG-IR`, person-level verifier (with `b` parameterized from Day 1), one complete crime, and minimal web party loop (`Standalone` + `Sidecar`, `Drop Out` / `Mark Out`, tap-to-show cards, flexible rounds, host-read beats, plurality + tie-break revote).
 3. **Stage 2 — Grow the same game (`14–24p`, still one killer):** Take Theme #1 to 16 players, then 24. All 24 characters are designed up front, so growth adds content rather than a rewrite. Validate `3–4p` booths and `Gossip` latecomers.
 4. **Stage 3 — Accomplice (`14–24p`, `b≥2`):** Once a one-killer party of 14 or more has worked, switch the Accomplice on and test Mafia-style collusion.
 5. **Stage 4 — Catalog & monetization validation:** Polish Theme #2 (*Last Seating* — Michelin kitchen) + seasonal Winter drop (*Snowed In*), test optional paid Party Pass / Telnyx opt-in SMS add-on / optional GM mode.
@@ -325,7 +327,7 @@ These remain intentionally open for the next deep multi-angle review swarm and p
 - Sidecar join, `Drop Out`, `Mark Out`, and late `+1` `GOSSIP` handle real flaky RSVPs effortlessly.
 - Players paraphrase clues rather than flashing phones; `BLUFF_ASSET` parity holds up.
 - Anti-speedrun pacing holds even when eager players share openly; zero dead R1 slump.
-- Plurality + top-2 defense & revote feels dramatic and fair.
+- Plurality + tie-break defense & revote feels dramatic and fair.
 - Every Seat × Lens feels rich and funny—player #19 never feels like an NPC.
 
 ---
@@ -339,7 +341,7 @@ These remain intentionally open for the next deep multi-angle review swarm and p
 | **Seat × Lens** | Scaling model: 8 core Suspect Seats × 3 Lenses (`Principal`, `Confidant`, `Shadow`) = 8–24 players without 24 isolated bespoke arcs. |
 | **Shared Seat Conspiracy** | Each killer-capable Seat shares 1 access object & crisis + 3 short per-Lens endings (multi-killer without Mad-Libs). |
 | **Accomplice (`b` param)** | Optional Mafia-style co-conspirator for `14–24p` (`b = 1 + |accompliceIds|`); in the model from Day 1, switched on after a one-killer party of 14 or more has worked. |
-| **Gossip / `GOSSIP`** | Drop-in role for surprise `+1`s / latecomers. Zero ground mystery atoms, excluded from official vote denominator. |
+| **Gossip / `GOSSIP`** | Drop-in role for post-deal latecomers, or earlier `+1`s when no role is free. Zero ground mystery atoms, excluded from official vote denominator. |
 | **Half-fact clue (`OBS ⋈ KEY`)** | Incomplete speakable card anchored on concrete sensory/object `joinKey` nouns. |
 | **True Red Scandal (UAH)** | Real non-murder side-crime acting as an Unfalsified Alternative Hypothesis in R1, refuted in R2 with a reveal joke. |
 | **Shame-Gated Half-Fact** | Clue paired with an embarrassing personal admission so sharing has social friction and comedy. |
