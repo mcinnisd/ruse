@@ -1,10 +1,10 @@
 # Ruse
 
-**Ruse** is a Partiful-style invite and party-orchestration web app for **in-person murder mystery parties** (and, eventually, other interactive dress-up social deduction nights). A host picks a mystery theme, shares a link (standalone **or** dropped straight into an existing Partiful/group chat), and guests claim a role. On the night of the party, phones stay in pockets except for the highest-signal story beats: each guest's private role, starting clue, side-quest mission, optional speaker-synced room cues, and the final vote.
+**Ruse** is a Partiful-style invite and party-orchestration web app for **in-person murder mystery parties** (and, eventually, other interactive dress-up social deduction nights). A host picks a mystery theme, shares a link (standalone **or** dropped straight into an existing Partiful/group chat), and guests claim a role. On the night of the party, phones stay in pockets except for the highest-signal story beats: each guest's private role, starting clue, side-quest mission, room-wide story beats, and the final vote.
 
 People should be able to say **"throwing a Ruse this weekend"** or **"doing a Ruse"** the way they talk about throwing a party.
 
-This document is the updated v1 product and architecture brief after the first alignment and 5-agent swarm review. It captures the **locked v1 decisions**, the **engine-first knowledge-graph design**, the **lean solo-dev deployment baseline**, and the **open questions** still up for review and playtesting. Where a technical or game-design choice is still a candidate rather than final gospel, it is marked explicitly.
+This document is the v1 product and architecture brief, updated on Dec 22, 2026 after a 12-agent adversarial review and founder sign-off on its tactical fixes. It captures the **locked v1 decisions**, the **engine-first knowledge-graph design**, the **lean solo-dev deployment baseline**, and the **open questions** still up for review and playtesting. Where a technical or game-design choice is still a candidate, it is marked explicitly.
 
 ---
 
@@ -33,7 +33,7 @@ Ruse exists to make throwing an unforgettable in-person murder mystery **effortl
 - Guests join in seconds (no app install, no duplicate RSVP details in Sidecar mode) and receive an immediate **casting tease** (character name, vibe, and dress-code cue)—never clues, missions, or killer alignment.
 - Easy cancellation tracking lets guests tap **Drop Out** or hosts tap **Mark Out** anytime, and **nothing is dealt until check-in closes and the host starts the party**.
 - At party start, checked-in players privately receive their secret alignment, starting half-fact clue, personal mission, and (at larger sizes) a social circle/booth assignment.
-- **Phones progress the story naturally**—delivering the most important private info, optional Bluetooth speaker audio cues, flexible round transitions, and a quick secret ballot—without pulling guests out of face-to-face conversation.
+- **Phones progress the story naturally**—delivering the most important private info, flexible round transitions, and a quick secret ballot—without pulling guests out of face-to-face conversation.
 
 ### What Ruse is not
 
@@ -45,11 +45,11 @@ Ruse exists to make throwing an unforgettable in-person murder mystery **effortl
 
 ### Core thesis
 
-Murder mystery parties fail in practice because of **logistics, headcount fragility, and information leaks**, not because people dislike the premise:
+Our working hypothesis (no source found yet; playtests must confirm it) is that murder mystery parties fail in practice because of **logistics, headcount fragility, and information leaks**, not because people dislike the premise:
 
 1. **Frictionless host & guest flow.** Zero app store install. Works standalone or as a Sidecar to Partiful/group chats. Host plays spoiler-free by default.
 2. **Engine-first adaptability.** A formal knowledge graph and piece-distribution model built before story prose lets one theme scale cleanly across **8–24 checked-in players** without authoring 24 shallow, isolated characters.
-3. **In-person social energy.** Phones deliver the highest-signal beats and get pocketed. An optional **Bluetooth speaker audio spine** anchors key moments (opening, loose round transition, finale) so the room stays together.
+3. **In-person social energy.** Phones deliver the highest-signal beats and get pocketed. The host reads the key moments aloud (opening, round changes, reveal) so the room stays together. Speaker audio can come later if parties miss it.
 4. **Solvable, tense, and funny.** Multi-killer templates (with zero Mad-Libs flatness), half-fact clues, and mischievous missions keep everyone talking and scheming—even under attrition or lying.
 
 ### Future format breadth & print export
@@ -70,14 +70,14 @@ v1 stays free for friends and playtests with zero billing wall. Clean architectu
 | Principle | Meaning for Ruse |
 | --- | --- |
 | **Natural phone balance** | Phones aren't banned—they exist strictly to **distribute invites, hold the most important private info, and progress the story**. Cut any feature that keeps guests scrolling instead of talking. |
-| **Host can play spoiler-free** | Default host views expose operational state only (RSVPs, cancellations, check-ins, ready count, timer, blind link-rekey). Never alignment, clues, missions, or the solution. *(Optional GM/narrator mode tracked for later stories.)* |
+| **Host can play spoiler-free** | Default host views expose operational state only (RSVPs, cancellations, check-ins, headcount, round reminder, card relink). Never alignment, clues, missions, or the solution. *(Optional GM/narrator mode tracked for later stories.)* |
 | **Zero guest-count lock-in (8–24p)** | Engine adapts from 8 to 24 checked-in players using `Seat × Lens` expansion and pre-verified tier templates—no fixed cast required at setup. |
 | **Nothing dealt until start** | Alignments, clues, and missions are **never** assigned at RSVP. Guest `Drop Out` + Host `Mark Out` keep headcount clean; ghost RSVPs can't break the game. |
 | **Phase-gated secrecy** | Early casting reveals vibe/costume only. Alignment, clues, missions, and the solution unlock strictly by phase, enforced server-side. |
-| **Private, speakable clues** | Clues are short, paraphrasable half-facts anchored on concrete sensory/object nouns—never numeric timestamps or screenshot walls. Equal-glow card parity means flashing a screen proves nothing. |
+| **Private, speakable clues** | Clues are short, paraphrasable half-facts anchored on concrete sensory/object nouns—never numeric timestamps or screenshot walls. Guests who know the same fact get differently worded cards, and no two private clues match. The killer's card has the same shape, so flashing a screen proves nothing. |
 | **Solvable under attrition *and* lying** | Redundancy must survive both silent/absent players (`k` crash faults) and coordinated lying (`b` Byzantine faults). |
 | **Authoring-time AI + human review** | AI drafts structured graphs and atomic cards offline; automated linters/solvers verify logic; a human reviews once before publishing immutable static templates. No live unreviewed mystery generation. |
-| **Flexible, un-stalled pacing** | Rounds are loose and host-paced (not rigid classroom bells), with a gentle backup nudge and optional Bluetooth speaker audio cues. |
+| **Flexible, un-stalled pacing** | Rounds are loose and host-paced (not rigid classroom bells), and timers only remind the host; they never advance a round or close a vote. |
 | **Zero-SMS v1** | Web links + 1-tap host copy/share into existing group chats, avoiding A2P 10DLC carrier hoops, TCPA liability, and SMS pumping costs before product-market fit. |
 
 ---
@@ -91,7 +91,7 @@ v1 stays free for friends and playtests with zero billing wall. Clean architectu
 | **Host** | Person throwing the Ruse | Picks theme, shares Standalone or Sidecar link, marks cancellations/latecomers, triggers start, advances rounds loosely, approves blind link resets. Can play spoiler-free as a normal Player. |
 | **Guest** | Anyone invited | Opens link, joins (or taps **Drop Out** if canceling), gets a casting tease, checks in on arrival. |
 | **Player** | Checked-in guest (incl. playing host) | Dealt into a `Seat × Lens` slot at party start with private alignment, half-fact clue, mission, and (when `N ≥ 12`) booth assignment. |
-| **Murderer (`culpritId`)** | 1 checked-in player inside a killer-capable Seat | Learns they are the murderer at party start. Receives parity-formatted `BLUFF_ASSET` cover material and diversion mission. Wins if the room fails to convict them. |
+| **Murderer (`culpritId`)** | 1 checked-in player inside a killer-capable Seat | Learns they are the murderer at party start. Receives a `BLUFF_ASSET` cover card shaped exactly like an innocent's clue and diversion mission. Wins if the room fails to convict them. |
 | **Accomplice (`accompliceIds[]`)** | *Staged rollout:* 0 (`8–13p`), **1 (`14–20p`)**, **2 (`21–24p`)** | **Day-1 engine/solver parameter (`b = 1 + |accompliceIds|`)**, enabled in gameplay **after** initial `8–13p` playtests validate the base loop. Mafia-style co-conspirator: knows who the Murderer is and shares the guilty side's plot to deflect heat (exact win interaction if voted out instead of the Murderer is finalized in playtest). |
 | **Innocent** | Every other dealt player | Does not know the killer. Gets a mischievous, character-motivated side quest and honest half-fact clue(s). Wins by convicting the Murderer. |
 | **Gossip / Tabloid Stringer (`GOSSIP`)** | Surprise `+1`s & post-start latecomers | Never modifies the active clue graph, never killer-eligible, **receives zero ground mystery atoms**. Gets fun, zero-leak social prompts/rumor lines and a cameo moment (e.g., calling out 1 suspect for a brief defense before voting). Excluded from the official ballot denominator. |
@@ -119,44 +119,44 @@ v1 stays free for friends and playtests with zero billing wall. Clean architectu
 ```text
 Host setup (Standalone /i/<slug> OR Sidecar /s/<slug>)
   → Guest joins & gets instant casting tease (+ 1-tap Drop Out / Host Mark Out)
-  → Arrival check-in + non-blocking Ready-Check start (no GPS)
-  → Party start: check-in closes → secret deal (+ optional Audio Spine cold open)
+  → Arrival check-in + host headcount (no GPS)
+  → Party start: check-in closes → secret deal (host reads the opening aloud)
   → Loose Round 1 → Loose Round 2 [→ optional Round 3]
   → Open debate → Secret phone vote [→ if no clear winner: top-2 defense + revote]
   → Reveal (+ optional post-game debrief / next-party share)
 ```
 
 ### Step 1 — Host setup (two entry modes)
-1. Host signs in (email magic link / optional passkey) and picks a theme.
+1. Host picks a theme and gets a private host link (a long random token; no email login in v1). Anyone holding that link controls the party, so it is never shared with guests.
 2. Host chooses one shareable link mode:
    - **Standalone Invite (`/i/<slug>`):** Full event page (date, location, RSVP, public Casting Wall, dress-code hype).
    - **Partiful / Group-Chat Sidecar (`/s/<slug>`):** Minimal 5-second drop-in link pasted into an existing Partiful event or group chat. Guests enter their first name and get cast immediately—**no re-entering date, time, or address**.
-3. Optional overrides tucked away: round count (default **2**, max **3**), loose round-duration nudge, audio cues on/off.
+3. Optional overrides tucked away: round count (default **2**, max **3**), loose round-duration reminder.
 4. Host gets **1-tap copy/share message cards** to paste into their own group chat (`$0`, uses host's real phone number).
 
 ### Step 2 — Join, Rolling Instant Casting & Cancellation Tracking
 - Replacing the rigid `T-48h` cutoff, guests who join receive an **immediate** casting tease (Seat + vibe + dress-code cue—**no clues, missions, or alignment**), matching how friends actually RSVP (often in the last 36 hours).
 - Public **Casting Wall** shows first name + character title + costume vibe (full acting bios remain private).
 - **Cancellations are first-class:** Guests see an obvious **`Can't make it? Drop out`** button on their page; Host Lobby has a 1-tap **`Mark Out`** toggle beside every guest to mirror any Partiful/text cancellation.
-- **Zero-install return-to-card:** Each guest receives a private magic capability link + memorable recovery code (e.g., `CEDAR-MINT-47`) + optional `.ics` (iOS, personal-calendar warning) / Google Calendar public-only link (Android) / optional email backup. Opening links inside IG/iMessage in-app WebViews prompts *Open in Safari/Chrome* **before** binding the session cookie so players never lock themselves out.
+- **Zero-install return-to-card:** Each guest receives a private link, plus an optional `.ics` (iOS, personal-calendar warning) / Google Calendar public-only link (Android). There are **no recovery codes**: they are guessable, and rate limits would let someone on the same Wi-Fi lock a guest out. If a guest loses their card, the host taps **Reopen Card** and shows a one-use QR that expires in 5 minutes. The guest scans it on a non-host phone, and the old phone shows "Card moved". The host never sees the card.
 
-### Step 3 — Arrival check-in & non-blocking Ready-Check start
+### Step 3 — Arrival check-in & host headcount start
 - **No GPS / location-based check-in** (fails indoors, scary permission prompts). Guests tap **`I'm Here`** on arrival; Host Lobby groups everyone cleanly into `In Room` / `On the Way` / `Marked Out`.
-- **Non-blocking Ready-Check:** A strict "100% must tap Ready" gate deadlocks ~88% of the time at 20 people (bathroom, dead battery, holding a drink). Instead:
-  - Auto-starts if 100% tap Ready.
-  - **Host Soft-Start** unlocks once a healthy threshold is ready (e.g., `≥70%` or `≥8` guests), letting the host mark remaining stragglers in 1 tap as either **`Deal silently`** (card waits in their link) or **`Move to Gossip`**.
+- **Host headcount:** Guests do not tap Ready. When the room is gathered, the host sees "14 here, 2 missing", confirms or fixes the list, and taps **Start**. A 10-second countdown allows an undo.
+  - There is no auto-start; it would fire while the host is still cooking.
+  - The host can mark someone here if their phone is dead. Anyone not dealt in who turns up later joins as `GOSSIP`.
 
-### Step 4 — Party start (secret deal) & Bluetooth Speaker Audio Spine
-- **Optional Audio Spine (1 host phone → Bluetooth speaker):** Plays a pre-cached ~60s opening scene setting the crime, the vibe, and ground rules (*"paraphrase in your own words—asking to see a screen forfeits your vote"*). Zero push/SMS required to grab the room!
-- **Secret deal** issued strictly to checked-in Players: private alignment, **1 short speakable half-fact clue** (`~18–22` words, hold-to-peek cover so shoulder glances reveal nothing), optional Booth tag (`N ≥ 12`), and personal mission.
-  - *Tunable pacing experiment:* Immediate deal vs. **Split-Beat Deal** (clue at `T+0:00`, mission arriving ~4 minutes later once conversation has started).
+### Step 4 — Party start (secret deal) & host-read opening
+- **Host reads the opening aloud:** a short script on the host's phone sets the crime and the vibe, and ends *"Read it. Pocket it. Glasses up."* Guests may speak a clue, write it down, or ask a friend to repeat it. Nobody is penalised for asking to see a screen, because that would punish Deaf guests and non-native speakers. The same text appears on every guest's phone.
+- **Secret deal** issued strictly to checked-in Players: private alignment, **1 short speakable half-fact clue** (`14–22` words, with a spoken fact of at most 14), optional Booth tag (`N ≥ 12`), and personal mission.
+  - **Tap to show, tap to hide.** The card hides itself after 20 seconds by default, or 60, 200, or never. The mission arrives with the first card.
 
 ### Step 5 — Flexible rounds (default 2, optional 3)
-- **Loose, host-paced transitions**—no harsh classroom buzzer forcing mid-sentence cutoffs. Host taps **Next Round** when energy peaks; a gentle backup timer/nudge ensures the night never stalls indefinitely.
-- Players mingle, interrogate, withhold, or spin in their own words. Equal-glow matte UI + parity `BLUFF_ASSET` card format neutralizes *"show me your phone."*
+- **Loose, host-paced transitions**—no harsh classroom buzzer forcing mid-sentence cutoffs. Host taps **Next Round** when energy peaks; a reminder appears if a round runs long, but only the host moves the night on.
+- Players mingle, interrogate, withhold, or spin in their own words. Differently worded cards and a same-shaped `BLUFF_ASSET` neutralize *"show me your phone."*
 - **Round drops:**
-  - **`N < 12`:** Unified **`PUBLIC_NEWSFLASH`** half-fact drops (announced via speaker chime + resting card) so small rooms aren't over-fragmented.
-  - **`N ≥ 12`:** `3–4p` **Rotating Rumor Booths** for smaller conspiratorial circles **plus** room-wide `PUBLIC_NEWSFLASH` refuters so decisive facts can't be buried inside a hijacked booth.
+  - **Every size (`8–24p`):** exactly **three `PUBLIC_NEWSFLASH` clues** for the whole night, on top of one private clue per player in each of the first two rounds. Announcements are read aloud by the host and shown on every phone. By default one lands in Round 1 and two in Round 2. There are no extra hints: the rest has to come from talking to each other, which gives the murderer a real chance.
+  - **`N ≥ 12`:** `3–4p` **Rotating Rumor Booths** add smaller conspiratorial circles. They are for conversation only; the logic never relies on a booth.
 
 ### Step 6 — Debate, hybrid vote, top-2 runoff & reveal
 1. **Open room debate (3–5 min):** Freeform accusations and alibis (`GOSSIP` may get 1 brief spotlight prompt to force a live alibi plea).
@@ -165,7 +165,7 @@ Host setup (Standalone /i/<slug> OR Sidecar /s/<slug>)
    - **Clear single leader wins** (replaces strict `>50%` majority, which breaks easily in 16–24p split votes where the killer walks by default).
    - If there is **no clear winner** (tie or tight split—exact threshold tunable, e.g., top leader `<35%` on a 3+ way ballot), the **top 2 candidates give a brief live defense**, followed immediately by a **head-to-head revote**.
    - Second tie → **guilty side escapes**.
-4. **Synced Reveal:** Optional speaker countdown & sting + private/room reveal naming the culprit, motive, means, opportunity, and the key turning-point clue (plus any side-scandals exposed for laughs!).
+4. **Synced Reveal:** Host-read reveal, shown on every phone at the same time, naming the culprit, motive, means, opportunity, and the key turning-point clue (plus any side-scandals exposed for laughs!).
 
 ---
 
@@ -194,22 +194,30 @@ Instead of writing 24 isolated characters (276 pairwise relationships to audit),
 
 Key concepts (exact TypeScript types & CI specs documented in the engineering blueprint):
 
-- **Ground `Atom`s** (`|Atoms| ≤ 128`): finite predicates (`at`, `carries`, `leg_motive`, `refutes`, `micro_has`) tagged by `EpistemicTier` (`HARD_FACT`, `MICRO_TRAIT`, `SOFT_RUMOR`, `BLUFF_ASSET`).
-- **Half-fact join operator (`OBS ⋈ KEY`):** Every personal clue binds an anonymous referent `α` to a **concrete sensory/object `joinKey`** (e.g., `"cedar flask"`, `"emerald signet"`), never exact `HH:MM` timestamps that rot under paraphrasing.
-- **Anti-speedrun via True Red Scandals (UAHs):** Rather than meaningless noise/red herrings (which frustrate players), decoys are **real side-crimes** (secret affairs, forged documents, petty theft) forming unfalsified alternative hypotheses in R1 until R2 refuters clear them of *murder* while paying off the joke at reveal.
+- **Ground `Atom`s** (`|Atoms| ≤ 192`): finite predicates (`at`, `carries`, `leg_motive`, `refutes`, `micro_has`) tagged by `EpistemicTier` (`HARD_FACT`, `MICRO_TRAIT`, `SOFT_RUMOR`, `BLUFF_ASSET`).
+- **Half-fact join operator (`OBS ⋈ KEY`):** Each `OBS` announcement ties an unnamed person `α` to a **concrete sensory/object `joinKey`** (e.g., `"cedar flask"`, `"emerald signet"`), and each private `KEY` rules named people out for that same object. Neither uses exact `HH:MM` timestamps, which rot under paraphrasing.
+- **Anti-speedrun via True Red Scandals (UAHs):** Rather than meaningless noise/red herrings (which frustrate players), decoys are **real side-crimes** (forged documents, petty theft, regifted heirlooms) forming unfalsified alternative hypotheses in R1 until Round 2 clues clear them of *murder* while paying off the joke at reveal.
 - **Cold-Read Secret Lock-In** *(candidate v1 anti-speedrun lever)*: End-of-R1 silent suspect guess (revealed post-finale only) gives innocents a personal incentive not to dump deductions instantly.
-- **Shame-Gated Half-Facts:** Clues paired with an embarrassing personal admission (*"Saw [Seat] in the study—while you were swiping a letter yourself"*) create organic withholding and comedy.
-- **`BLUFF_ASSET` Structural Parity:** Killer cover cards match innocent `OBS` cards in pixel geometry, `joinKey` pill, and word count (`18–22` words, `±10%`), neutralizing screen-flashing.
-- **Dual-Layer Byzantine (`b`) + Crash (`k`) Quorum Verifier:**
-  - Because `|H| ≤ 8`, `|U| ≤ 24`, `|Atoms| ≤ 128`, forward-chaining Horn closure runs over **`uint32` / `Uint32Array(4)` bitmasks** across all `C(23,2) = 253` silent pairs in **`~0.3–1.2 ms`** on Node/V8.
-  - **Crucial quorum rule:** A single `3–4p` booth only mathematically guarantees `(k=1, b=1)`, never `(k=2, b=1)` (`|g| ≥ k_g + 2·b_g + 1` is required). Therefore **decisive `R2_REFUTER`s & tiebreak `MICRO_LINK`s emit as unforgeable `PUBLIC_NEWSFLASH` half-facts** (still requiring spoken `OBS`/`KEY` joins!), while `3–4p` booths carry R1 friction and redundant witness copies.
-- **Hybrid Static + Live Binding:** CI offline-compiles **68 canonical tier templates** (`17 headcounts × 4 killer Seats`, ~2 KB each). Runtime start performs an `O(N)` bijective bind onto checked-in guests + `<1 ms` 5-gate verification (bounded swap-repair or `N-1` fallback only if a full Seat vanished).
+- **Shame-Gated Half-Facts:** Clues paired with an embarrassing personal admission (*"Saw [Seat] in the study—while you were swiping a letter yourself"*) create comedy and perhaps some withholding (unproven). Every line is skippable, and none may involve affairs, bodies, health, identity or money trouble. A past affair is allowed only as fictional backstory, disclosed before joining, with a character nobody is playing.
+- **Clue shapes:** Announcements are observations (`OBS`: *"Someone carried the crate crimper upstairs"*). Private clues are keys (`KEY`: *"Neither the appraiser nor the sommelier ever touched the crate crimper"*). A suspect is cleared only by joining the two.
+- **No two alike:** Guests never hold the same clue word for word.
+  - *The fact stays true.* Each private clue clears its own pair of people (three people once an accomplice is in play). Several guests can clear the same person, but no two cards name the same set.
+  - *The small stuff varies.* Voice, wording and harmless scene details (what music was playing, what was spilled) may differ or even clash between guests. They never touch the names or the object that decide the case.
+  - *Why not vary the facts too?* With one killer, a single false clue that clears the killer breaks the case every time. In solver tests on sample cards, true-but-different clues plus three announcements survived up to three silent innocents at every size from 8 to 24.
+  - *It helps the murderer.* If clues were copies, the one card nobody else had would expose the killer. When every card is different, theirs does not stand out, and a mismatched detail is not proof of a lie.
+- **`BLUFF_ASSET` Structural Parity:** The killer's cover card is `KEY`-shaped like every innocent's card, with the same length range, and never clears its own holder. A blind sort of bluffs and real cards must score near chance before a theme ships.
+- **Person-level verifier (`b` liars, `k` silent innocents):**
+  - Assume each player in turn is the culprit, run Horn closure, and eliminate on contradiction. Then repeat with every combination of liars and silent guests removed. (Checking the 253 silent pairs alone would test silence, never lying.) The review's prototype took under 1 ms at 24 players.
+  - **Booths prove nothing by themselves:** `|g| ≥ k_g + 2·b_g + 1` needs four people for one liar plus one silent guest, so a 3-person booth fails. Each innocent must instead be cleared by at least `b + k` different honest players.
+  - **Round 1 gate:** with all Round 1 clues pooled, at least four suspects must remain.
+  - *Accepted limit:* one honest guest badly misquoting a clue can still break the logic. The one-killer game relies on people repeating names and objects accurately.
+- **Hybrid Static + Live Binding:** CI offline-compiles **person-level tier templates** (`152` with standard Seat filling, before accomplices, because any Lens in a killer-capable Seat can be the culprit; ~2 KB each). Runtime start performs an `O(N)` bijective bind onto checked-in guests + `<1 ms` 5-gate verification (bounded swap-repair or `N-1` fallback only if a full Seat vanished).
 
 ### Authoring-Time AI + Single-Pass Human Review Pipeline
 One theme totals **`~140` short atomic cards** (`8` briefs, `16` Lens deltas, `16` base half-facts, `40` patch clues, `24` micro-traits, `12` parity `BLUFF_ASSET`s, `12` True Red Scandal hooks, `12` 2-sentence endings):
 1. **Automated structural gates (0 human min):** 5-gate verifier across `N=8..24`, Phase-0 independence, red-herring depth check, timestamp regex ban.
-2. **Automated AI lints (0 human min):** **Blind-Solver LLM** (`{B₀} + {1 card}` must keep `P(true_killer) ≤ 0.25` to catch subtext leaks) + **Drunk-Paraphrase Round-Trip** (`extract_atoms(paraphrase(c)) == c.atoms`).
-3. **1 Human Review Pass (~2.5–4.0 hrs/theme):** Base brief grid + 4 git-style Killer Delta Diffs + linter-flagged borderline cards + 1 simulated playthrough per killer. Future optional party tweaks (inside jokes, nicknames) sit strictly in isolated `flavorSlots` (zero re-verification).
+2. **Automated AI lints (0 human min):** **Blind-Solver LLM** (adding any one card must not raise the true killer's odds above their starting level; a flat `0.25` limit only equals the odds among four known killer Seats) + **Drunk-Paraphrase Round-Trip** (`extract_atoms(paraphrase(c)) == c.atoms`).
+3. **1 Human Review Pass (~8–12 hrs/theme, estimate):** Base brief grid + 4 git-style Killer Delta Diffs + linter-flagged borderline cards + 1 simulated playthrough per killer. Future optional party tweaks (inside jokes, nicknames) sit strictly in isolated `flavorSlots` (zero re-verification).
 
 ### Format-Extension Readiness (`RulePack` Contract)
 Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact same data contract to **Heist** (`(u*, hide_loc*)`), **Traitors/Saboteurs** (`{u₁, u₂}`), and **Scandal/Mole** (`u*`) without rewriting the core graph verifier. *(Only the `uint32` murder-mystery runtime ships in v1.)*
@@ -232,10 +240,10 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 | Area | In Scope (v1) | Deferred / Out of Scope (v1) |
 | --- | --- | --- |
 | **Entry & Invites** | Standalone `/i/<slug>` + Sidecar `/s/<slug>`, instant rolling casting tease, public Casting Wall, 1-tap `Drop Out` + Host `Mark Out`, 1-tap host copy/share | Automated Partiful API sync (unavailable), automated A2P SMS |
-| **Check-in & Start** | Tap check-in, Host override, non-blocking Ready-Check + Soft-Start, **deals only after check-in closes** | GPS/location check-in |
+| **Check-in & Start** | Tap check-in, host headcount and Start, **deals only after check-in closes** | GPS/location check-in |
 | **Engine** | `CEKG-IR` schema, `Seat × Lens` (`8–24p`), `accompliceIds[]` + `b` parameter in model/solver, `4×3` Shared Seat Conspiracy, offline tier templates + `<1 ms` live check, zero-atom `GOSSIP` | Runtime Heist/Traitor/Scandal modes, live unreviewed AI mystery generation |
 | **Guilty Scaling** | Engine supports `b=1..3`; **playtest `8–13p` (`b=1`) first**, then flip `b=2` (`14–20p`) & `b=3` (`21–24p`) on | Multi-killer launch before `8–13p` validation |
-| **Pacing & Phone Balance** | Short speakable cards, hold-to-peek cover, `BLUFF_ASSET` parity, loose 2–3 rounds, optional **Bluetooth speaker audio spine**, quick secret ballot + **top-2 defense & revote** | In-game photo-scavenger/camera missions, live Fit-Check feeds during play, complex mid-game rumor markets/currencies, per-round live scoreboards |
+| **Pacing & Phone Balance** | Short speakable cards, tap-to-show cards, no two clues alike, three announced clues, `BLUFF_ASSET` parity, loose 2–3 rounds, **host reads aloud**, quick secret ballot + **top-2 defense & revote** | Speaker audio (added later if parties miss it), extra hints, in-game photo-scavenger/camera missions, live Fit-Check feeds during play, complex mid-game rumor markets/currencies, per-round live scoreboards |
 | **Host Role** | Spoiler-free playing host by default | Optional Host-as-GM / narrator mode (kept in mind for later stories) |
 | **Ops & Extras** | Lean solo-dev web deployment, zero-spoiler security, print-ready IR seam, entitlement seam | Printable PDF renderer, physical props mode, billing/payments, Air-Gapped QR AES reveal (`v1.1`), creator marketplace (`v2/v3`) |
 
@@ -254,31 +262,33 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 | Web + 3-Beat SMS (Twilio / Telnyx 10DLC) | `$0.68` / `$0.45` | `$3.33` / `$3.05` | `$19.66` / `$13.85` | `$181.25` / `$123.60` | `$1,712` / `$1,136` | **v2 paid add-on** (`2%` COGS on `$19–$29` pass, guest self-opt-in!) |
 | WhatsApp 3-Beat *(Oct 2026: no free 24h window)* | `$0.45` | `$0.45+` | `$11.34+` | `$113.40+` | `$1,134.00+` | Later if UK/EU/LATAM grows |
 | RCS 3-Beat (Telnyx US Agent) | `$0.59 + $100/mo` | `$100.59` | `$114.85` | `$248.50` | `$1,585.00` | **No** for lean v1 |
-| **Pure Web + Audio Spine + Host `sms:` Share + SES** | **`$0.008`** | **`$0.01`** | **`$0.19`** | **`$1.90`** | **`$19.00`** | **v1 Winner** (`$0` A2P, `$0` TCPA risk!) |
+| **Pure Web + Host `sms:` Share** | **`$0.008`** | **`$0.01`** | **`$0.19`** | **`$1.90`** | **`$19.00`** | **v1 Winner** (`$0` A2P, `$0` TCPA risk!) |
 
 - **Why no host-entered SMS invites:** Under US TCPA rules (`$500–$1,500`/unsolicited text; *Capital One* 2025 denied Section 230 immunity on refer-a-friend blasts), typing friends' numbers into Ruse for system-sent texts creates real legal liability. Host-triggered native `sms:` / Share Sheet sends from the host's own number at `$0`.
 - **iOS Web Push reality:** Still requires manual *Add to Home Screen* on iOS Safari (~5–15% reach)—treat as bonus only, never as primary wake-up.
-- **Identity:** Host = email magic link (+ optional passkey). Guest = **display name + stateless 128-bit HMAC URL fragment (`/j/<pid>#k=<hmac>`) + first-claim `HttpOnly` cookie** (survives iOS 17.2+ Home Screen copy; `#k=` stays out of logs and `Referer` headers) + `CEDAR-MINT-47` recovery code + optional email.
+- **Identity:** Both hosts and guests use private links holding a random 128-bit token (`/h/<party_id>#k=…`, `/j/<player_id>#k=…`). The server stores only a SHA-256 hash, so a link can be revoked by changing one row. Real browsers store the token and strip `#k=` from the address bar; in-app browsers keep it so guests are not locked out. Lost cards use the one-use QR in Step 2.
 
 ### Lean Solo-Dev Stack Baseline
-- **Cloudflare Workers + SQLite-backed `PartyRoomDO` (1 per party) + D1 + R2 + Static SPA:** One vendor, one deploy. Collapses DB, single-threaded actor lock, hibernating WebSocket, and durable `setAlarm` backup timers—and avoids Supabase Free's 7-day idle pause.
-  - Compute cost: **`$0/mo`** (1–25 parties/mo) → **`$5.00/mo`** normal at 2,500 parties/mo (**`$10.49/mo`** worst case if 100% locked onto 15s HTTP polling = `19.2M` reqs).
-  - R2 Audio Spine: `~1.1 MB/theme` AAC `.m4a`/MP3 64 kbps, prefetched into host browser Cache Storage on home Wi-Fi (`$0` egress, zero basement buffering).
-- **Spotty Wi-Fi transport:** Hibernating WS sends only `{epoch, phase, round_ends_at, ready_count}` (zero secrets on broadcast). On reconnect/wake (or fallback HTTP poll), client pulls immutable epoch snapshots with `If-None-Match` caching in IndexedDB.
+- **Cloudflare Workers + D1 (SQLite) + Static SPA, with polling (approved Dec 22, 2026):** One vendor, one deploy, no WebSockets or Durable Objects in v1. Move to Durable Objects only if D1 p95 latency passes 200 ms on a live Saturday, more than ~150 parties run at once, or a mechanic truly needs under 2 seconds of sync.
+  - Compute cost: **`$0/mo`** at 25 parties/mo, about **`$13–15/mo`** at 2,500 (computed worst case, every phone kept open). Buy the `$5` plan before growth: the free daily request limit covers about six worst-case parties.
+  - No audio files in Party #1. If speaker audio is added, every party gets the same generic files; a per-killer file would give the killer away by its name, length or size.
+- **Spotty Wi-Fi transport:** Phones poll every 10 s while visible (3 s during a vote) and not at all while hidden, and refresh the moment they wake. Offline phones keep the last card, never prefetch a later round, and show "Not sent yet" on an unsent vote.
 - **State machine:**
   ```text
   draft → inviting → check_in_open → in_progress → voting → [runoff] → revealed
   ```
-  Idempotent phase transitions (`Idempotency-Key` + `alarm_epoch` fencing against stale timers colliding with manual host advance). Optional `rsvp_locked` state is removed from the default path in favor of rolling instant casting.
+  Every change is one guarded database step keyed on `(party_id, epoch)`, so double taps and stale phones cannot advance a party twice. Only the host moves phases (a vote may also close once everyone has voted). Optional `rsvp_locked` state is removed from the default path in favor of rolling instant casting.
 
 ### Zero-Spoiler Security Hardening
 - **`host_cap ≠ player_cap`:** Playing host uses a separate guest capability through the exact same projection path; `host_cap` only reads operational aggregates.
 - **Build-time public/secret R2 split:** `themes/{id}/public.json` (CDN) vs. `themes/{id}/{sha256}/secret_core.json` + per-template files (private Worker binding only); CI greps `dist/client` for secret leakage.
 - **No SSR hydration leaks:** Static SPA shell (zero `__NEXT_DATA__` / serialized state).
-- **Uniform wire length:** Serve `/api/me/state` as fixed **`4096`-byte JSON** with **`Content-Encoding: identity` / `Cache-Control: private, no-transform`** (defeats gzip/BREACH shrinking padding and leaking `isAdversary`).
-- **WKWebView + shared Wi-Fi NAT safety:** Detect IG/iMessage/Gmail WebViews *before* claiming so cookies don't trap inside ephemeral browsers. Key `CEDAR-MINT-47` brute-force throttling on **`(ip_prefix, player_id)`** (never `(ip_prefix, party_id)`, since 20 guests on apartment Wi-Fi share one public IPv4!).
-- **Notification parity:** Byte-identical titles/bodies (`≤30ch / ≤48ch`) across roles + `±0–3s` shuffled jitter; OG previews are always placeholder crests.
-- *Known honest limit:* `token_epoch++` kills all future fetches immediately on a leaked link, but cannot remotely wipe an already-cached IndexedDB snapshot on a stolen phone (mitigated by never prefetching future phases/missions and best-effort wipe on `401`).
+- **Uniform responses:** Every role gets the same JSON keys and the same number of cards. Responses are `Cache-Control: private, no-store`. (Fixed 4096-byte padding was dropped: the BREACH attack it targeted needs reflected input, which Ruse does not have.)
+- **In-app browsers:** Detect IG/iMessage/Gmail WebViews and prompt *Open in Safari/Chrome*. Several sessions may use one link until it is moved.
+- **Notification parity:** Byte-identical titles/bodies (`≤30ch / ≤48ch`) across roles; OG previews are always placeholder crests.
+- **Role-blind exits:** Leaving looks identical for every role. If the host is told, the guest's clue appears as an "unverified statement"; if they leave quietly, nothing appears. A killer who leaves is never replaced and can still be convicted.
+- **Privacy:** Delete guest data within 7 days of the reveal, and tell guests that the database provider's recovery history can hold it for up to 30 more days.
+- *Known honest limits:* Revoking a link cannot wipe a card already cached on a stolen phone, and a host determined to peek could use a second browser (detectable, not preventable).
 
 ### Conceptual Content Model
 `Theme` · `RulePack` · `Seat` · `Lens` · `Atom` · `HornRule` · `ClueCard` · `KillerPatch` (`sharedAccessPool` + `lensTwists`) · `MissionDef` · `GossipDeck` · `DealManifest` (`~300 B`, pinned `themeHash`, bit-for-bit replayable) · `Party` · `Player` · `Round`.
@@ -290,22 +300,22 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 These remain intentionally open for the next deep multi-angle review swarm and playtests:
 
 1. **Theme #1 specifics:** Final title, collector victim premise, setting, 8 Core Seats, eclectic wild-card lineup, 4 killer-capable conspiracies, and tone calibration (stylish dark comedy vs. sharper noir thriller vs. campy fun).
-2. **Exact phone-balance boundary:** Which mechanics earn phone time (Cold-Read Lock-In? Shortlist tapping? Written mission reminder? Hold-to-peek?) vs. stay 100% verbal/room-based?
+2. **Exact phone-balance boundary:** Which mechanics earn phone time (Cold-Read Lock-In? Shortlist tapping? Written mission reminder?) vs. stay 100% verbal/room-based?
 3. **Accomplice gameplay rules (`14–24p`):** When the room votes out an Accomplice instead of the Murderer, is it *"Wrong Trigger — Guilty side wins"*, or does it reveal the Accomplice and trigger one final vote? Does the Murderer know the Accomplice at start too, or one-way?
 4. **Ballot & runoff tuning:** Open shortlist vs. `≥2`-seconds gate; exact "no clear winner" trigger (`tie only` vs. `top leader <35%` on 3+ way); abstentions & dead-battery voters.
-5. **Pacing mechanics & anti-speedrun:** Split-beat deal (`T+4m` mission) vs. immediate deal; Cold-Read Lock-In in v1 vs. v2; loose round lengths & gentle backup nudge timing; whether `3–4p` booths at `N ≥ 12` add energy or split the room awkwardly.
+5. **Pacing mechanics & anti-speedrun:** Cold-Read Lock-In in v1 vs. v2; loose round lengths & reminder timing; whether three announced clues are right at every size; how far incidental details can vary before guests feel cheated; whether `3–4p` booths at `N ≥ 12` add energy or split the room awkwardly.
 6. **Gossip / `GOSSIP` role boundaries:** Exact fun-to-noise balance for late `+1`s so they feel included without distracting from the mystery or cluttering the host.
 7. **Post-reveal & growth loop:** What keeps post-reveal fun and shareable *without* turning the party into a phone app? (e.g., minimal post-game summary card, optional crew/next-host handoff).
-8. **Blind spots not yet audited:** Accessibility & neurodivergence / loud-room readability, stranger/workplace psychological safety (alcohol/harassment/shame-gated clue boundaries), minors/family/legal/privacy/photo consent, i18n/non-US guests, abuse/trolling on Sidecar name entry, alternative hosting stacks vs. Cloudflare DO lock-in, and creator/content authoring ergonomics & burn-out.
-9. **Build vs. playtest timing:** Exact scope of the paper-playtest kit (`8p` + `14p`) vs. writing the `CEKG-IR` engine/verifier prototype first.
+8. **Reviewed on paper, not yet tested with people:** Accessibility & neurodivergence / loud-room readability, stranger/workplace psychological safety (alcohol/harassment/shame-gated clue boundaries), minors/family/legal/privacy/photo consent, i18n/non-US guests, abuse/trolling on Sidecar name entry, and creator/content authoring ergonomics & burn-out.
+9. **Still awaiting a founder decision:** a floor of 7 or 8 players, full roles for door `+1`s before the deal, private villain opt-out, booths from 8 players, the runoff trigger, the accomplice endgame, a cap of one or two accomplices, and the final title.
 
 ---
 
 ## 9. Content and staged playtest plan
 
-1. **Stage 0 — Paper / lightweight playtest (`8–12p`, `b=1`):** Test Theme #1 (`LOT 13` / `THE READING` collector premise) using printed/simple cards + a voice memo on a Bluetooth speaker before investing weeks in UI polish.
-2. **Stage 1 — Engine-first scaffold + single-killer live MVP (`8–13p`, `b=1`):** Implement `CEKG-IR`, bitmask 5-gate verifier (with `b` parameterized from Day 1), offline tier compiler, and minimal web party loop (`Standalone` + `Sidecar`, `Drop Out` / `Mark Out`, hold-to-peek, flexible rounds, speaker audio, plurality + top-2 runoff).
-3. **Stage 2 — Accomplice rollout (`14–24p`, `b=2, 3`):** Flip the pre-built Accomplice overlay ON with a larger friend party to validate Mafia-style collusion, `3–4p` booths + room-wide Newsflash refuters, and `Gossip` latecomers.
+1. **Stage 0 — In-app trial (about 8 friends, `b=1`):** Test the app and the Theme #1 story together, because ease of use is part of the product. Guests join by link, check in, get cards on their own phones and play both rounds; the vote can be a show of hands. A one-page printed sheet exists only as an outage backup.
+2. **Stage 1 — Party #1, single-killer live MVP (`8–13p`, `b=1`):** `CEKG-IR`, person-level verifier (with `b` parameterized from Day 1), one complete crime, and minimal web party loop (`Standalone` + `Sidecar`, `Drop Out` / `Mark Out`, tap-to-show cards, flexible rounds, host-read beats, plurality + top-2 runoff).
+3. **Stage 2 — Accomplice rollout (`14–24p`, `b=2, 3`):** Grow the same Theme #1 game to 24 players: all 24 characters are designed up front, so growth adds content rather than a rewrite. Flip the pre-built Accomplice overlay ON with a larger friend party to validate Mafia-style collusion, `3–4p` booths, and `Gossip` latecomers.
 4. **Stage 3 — Catalog & monetization validation:** Polish Theme #2 (*Last Seating* — Michelin kitchen) + seasonal Winter drop (*Snowed In*), test optional paid Party Pass / Telnyx opt-in SMS add-on / optional GM mode.
 
 **Core claims every playtest must stress:**
@@ -332,9 +342,10 @@ These remain intentionally open for the next deep multi-angle review swarm and p
 | **Half-fact clue (`OBS ⋈ KEY`)** | Incomplete speakable card anchored on concrete sensory/object `joinKey` nouns. |
 | **True Red Scandal (UAH)** | Real non-murder side-crime acting as an Unfalsified Alternative Hypothesis in R1, refuted in R2 with a reveal joke. |
 | **Shame-Gated Half-Fact** | Clue paired with an embarrassing personal admission so sharing has social friction and comedy. |
-| **`BLUFF_ASSET` Parity** | Killer cover card formatted identically to innocent clues so showing a phone proves nothing. |
-| **Audio Spine** | Optional host phone → Bluetooth speaker playing pre-cached opening, transition chime, and reveal cues. |
-| **`PUBLIC_NEWSFLASH`** | Room-wide half-fact drop (`N<12` primary, `N≥12` unforgeable decisive refuters). |
+| **`BLUFF_ASSET` Parity** | Killer cover card, `KEY`-shaped like innocent clues, so showing a phone proves nothing. |
+| **No two alike** | Private clues are all true and all different: each clears its own set of people, with varied wording and harmless details. |
+| **Audio Spine** | Possible later add-on: generic speaker cues. In Party #1 the host reads aloud. |
+| **`PUBLIC_NEWSFLASH`** | A true clue announced to the whole room. Exactly three per party at every size. |
 | **Rumor Booths** | `3–4p` social mingling circles active at `N≥12` for side clues/leverage. |
 | **`CEKG-IR` / `DealManifest`** | Engine-first knowledge graph IR + ~300 B deterministic manifest shared by live UI and future print export. |
 | **RulePack** | Config layer (`Ω`, `b`, `legPredicates`, `winPredicate`) letting future formats (Heist, Traitors, Scandal) share the engine contract. |
@@ -343,4 +354,4 @@ These remain intentionally open for the next deep multi-angle review swarm and p
 
 ## Document status
 
-Updated post-first-swarm alignment (Dec 21, 2026). Pending one broader 10+ agent adversarial review + adjudication pass before locking the final pre-build specification. Recommendations from that review will be surfaced for founder approval—not treated as gospel—before updating this README again.
+Updated Dec 22, 2026 after the 12-agent adversarial review. Folded in: the review's tactical fixes, Cloudflare Workers + D1 with polling, host-read beats, app and story tested together, three announced clues at every size, and no two private clues alike. Decisions still open are listed in section 8. Solver figures come from sample cards, not finished Theme #1 content.
