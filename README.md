@@ -232,7 +232,7 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 
 | Slot | Working Direction | Status & Rationale |
 | --- | --- | --- |
-| **Theme #1 (Flagship)** | **Knives Out–inspired Collector's Estate Gathering** | **Locked direction (story open).** The game is simply called **Ruse**; this mystery has no separate title. An eccentric collector summons an eclectic mix of guests to an upscale estate evening. Asking everyone to dress a notch fancier gives the room cinematic weight—while leaving room for fun contrasting wild-card characters (e.g., skeptical PI, exhausted private chef, shady appraiser, loyal-but-bitter caretaker/nurse, uninvited ex, obsessive archivist, cold-blooded attorney, underground forger). Bridges naturally to future Heist packs. |
+| **Theme #1 (Flagship)** | **Knives Out–inspired Collector's Estate Gathering** | **Locked direction (title & story open).** **Ruse** is the app's name. This mystery's own title is undecided; `EVERYTHING MUST GO` is a candidate (trademarks unchecked). An eccentric collector summons an eclectic mix of guests to an upscale estate evening. Asking everyone to dress a notch fancier gives the room cinematic weight—while leaving room for fun contrasting wild-card characters (e.g., skeptical PI, exhausted private chef, shady appraiser, loyal-but-bitter caretaker/nurse, uninvited ex, obsessive archivist, cold-blooded attorney, underground forger). Bridges naturally to future Heist packs. |
 | **Theme #2 (Next)** | **Michelin Kitchen / Last Service** *(working title: `LAST SEATING`)* | **Top #2 candidate.** High-tension culinary world (*The Bear × The Menu*)—estate chef can even serve as a subtle universe cameo. |
 | **Seasonal Drop** | **Après-Ski Chalet ("Snowed In")** | **Held for winter seasonal pack (Nov–Feb).** Too seasonal/visually muted to be the flagship evergreen theme. |
 | **Catalog #4+** | **1920s Speakeasy** | Demoted (heavy boxed-game cliché & costume-prop friction). |
@@ -301,7 +301,7 @@ Swapping `Ω`, `b`, `legPredicates`, and `winPredicate` generalizes the exact sa
 
 These remain intentionally open for the next deep multi-angle review swarm and playtests:
 
-1. **Theme #1 specifics:** Collector victim premise, setting, 8 Core Seats, eclectic wild-card lineup, 4 killer-capable conspiracies, and tone calibration (stylish dark comedy vs. sharper noir thriller vs. campy fun).
+1. **Theme #1 specifics:** Title (candidate: `EVERYTHING MUST GO`), collector victim premise, setting, 8 Core Seats, eclectic wild-card lineup, 4 killer-capable conspiracies, and tone calibration (stylish dark comedy vs. sharper noir thriller vs. campy fun).
 2. **Exact phone-balance boundary:** Which mechanics earn phone time (Cold-Read Lock-In? Shortlist tapping? Written mission reminder?) vs. stay 100% verbal/room-based?
 3. **Accomplice gameplay rules (`14–24p`):** When the room votes out an Accomplice instead of the Murderer, is it *"Wrong Trigger — Guilty side wins"*, or does it reveal the Accomplice and trigger one final vote? Does the Murderer know the Accomplice at start too, or one-way?
 4. **Ballot & runoff tuning:** Open shortlist vs. `≥2`-seconds gate; abstentions & dead-battery voters.
